@@ -1,0 +1,61 @@
+const Note = require('../models/Note');
+exports.createNote = async (req, res) => {
+    try {
+        const { title, content, tags } = req.body;
+        const newNote = new Note({
+            title,
+            content,
+            tags: Array.isArray(tags) ? tags : [],
+            userId: req.userId
+        });
+        await newNote.save();
+        res.status(201).json(newNote);
+    } catch (error) {
+        res.status(500).json({ message: 'Server error', error: error.message });
+
+    }
+};
+
+exports.getNotes = async (req, res) => {
+    try {
+        const notes = await Note.find({ userId: req.userId });
+        res.json(notes);
+    } catch (error) {
+        res.status(500).json({ message: 'Server error', error: error.message });
+    }
+};
+exports.updateNote = async (req, res) => {
+    try {
+        const { title, content, tags } = req.body;
+        const note = await Note.findById(req.params.id);
+        if (!note) {
+            return res.status(404).json({ message: 'Note not found' });
+        }
+        if (note.userId.toString() !== req.userId) {
+            return res.status(403).json({ message: 'Not authorized' });
+        }
+        note.title = title;
+        note.content = content;
+        note.tags = Array.isArray(tags) ? tags : [];
+        note.updatedAt = Date.now();
+        await note.save();
+        res.json(note);
+    } catch (error) {
+        res.status(500).json({ message: 'Server error', error: error.message });
+    }
+};
+exports.deleteNote = async (req, res) => {
+    try {
+        const note = await Note.findById(req.params.id);
+        if (!note) {
+            return res.status(404).json({ message: 'Note not found' });
+        }
+        if (note.userId.toString() !== req.userId) {
+            return res.status(403).json({ message: 'Not authorized' });
+        }
+        await Note.findByIdAndDelete(req.params.id);
+        res.json({ message: 'Note deleted successfully' });
+    } catch (error) {
+        res.status(500).json({ message: 'Server error', error: error.message });
+    }
+};
