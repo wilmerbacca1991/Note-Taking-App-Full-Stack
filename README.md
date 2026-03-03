@@ -4,6 +4,28 @@ A full-stack note taking application with authentication, Markdown editing, and 
 
 ---
 
+## ▶️ Run Locally
+
+```bash
+npm install
+npm start
+```
+
+Open: `http://localhost:3000`
+
+---
+
+## 🧪 Suggested Demo Flow
+
+1. Register a new user 👤
+2. Create a long note 📝
+3. Click **✨ AI Summarize** (make sure to write/copy at least 50 characters)
+4. Click **🏷️ Generate Tags** and select tags (make sure to write/copy at least 30 characters)
+5. Click **✅ Extract Actions**
+6. Save and view in **My Notes**
+
+---
+
 ## 📌 What this app does
 
 This app helps users write and manage notes while using AI to:
@@ -120,28 +142,6 @@ MONGODB_URI=mongodb://localhost:27017/notetakingapp
 JWT_SECRET=your_strong_secret
 HUGGINGFACE_API_KEY=hf_your_key_here
 ```
-
----
-
-## ▶️ Run Locally
-
-```bash
-npm install
-npm start
-```
-
-Open: `http://localhost:3000`
-
----
-
-## 🧪 Suggested Demo Flow
-
-1. Register a new user 👤
-2. Create a long note 📝
-3. Click **✨ AI Summarize**
-4. Click **🏷️ Generate Tags** and select tags
-5. Click **✅ Extract Actions**
-6. Save and view in **My Notes**
 
 ---
 
