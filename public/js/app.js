@@ -7,6 +7,7 @@ let selectedTagColors = {};
 let nextPinColorIndex = 0;
 
 const TAG_PIN_COLORS = ['#ef4444', '#f59e0b', '#10b981', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899', '#84cc16'];
+const TAG_PIN_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16 3a1 1 0 0 1 .707 1.707L15.414 6H18a1 1 0 0 1 .8 1.6L16 11v3a1 1 0 0 1-.293.707l-3 3a1 1 0 0 1-1.414 0L10 16.414l-4.293 4.293a1 1 0 1 1-1.414-1.414L8.586 15H6a1 1 0 0 1-.8-1.6L8 9V6a1 1 0 0 1 .293-.707l3-3A1 1 0 0 1 12.707 2L14 3.293l1.293-1.293A1 1 0 0 1 16 3Z"/></svg>';
 
 window.onload = () => {
     if (token) {
@@ -285,7 +286,7 @@ function displayNotes(notes) {
         const tagsContent = noteTags.length
             ? noteTags.map((tag) => {
                 const pinColor = getDisplayPinColor(tag);
-                return `<span class="note-tag"><span class="tag-pin" style="color: ${pinColor};">📌</span>#${tag}</span>`;
+                return `<span class="note-tag"><span class="tag-pin" style="color: ${pinColor};">${TAG_PIN_ICON}</span>#${tag}</span>`;
             }).join('')
             : '<span class="note-no-tags">No tags</span>';
         const noteTagsHtml = `
@@ -640,7 +641,7 @@ function renderSelectedTags() {
         badge.className = 'selected-tag-badge';
         badge.type = 'button';
         const pinColor = selectedTagColors[tag] || assignPinColor(tag);
-        badge.innerHTML = `<span class="tag-pin" style="color: ${pinColor};">📌</span><span>#${tag}</span><span class="tag-remove">✕</span>`;
+        badge.innerHTML = `<span class="tag-pin" style="color: ${pinColor};">${TAG_PIN_ICON}</span><span>#${tag}</span><span class="tag-remove">✕</span>`;
         badge.title = `Remove ${tag}`;
         badge.addEventListener('click', () => {
             selectedTags = selectedTags.filter((selectedTag) => selectedTag !== tag);
