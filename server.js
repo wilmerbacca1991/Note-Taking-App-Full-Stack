@@ -34,7 +34,7 @@ app.use(cors({
         return callback(new Error('Not allowed by CORS'));
     }
 }));
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
 app.use(express.static('public'));
 
 // IMPORTANT: AI routes are mounted before regular note routes

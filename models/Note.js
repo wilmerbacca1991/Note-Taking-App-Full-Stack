@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+
 const noteSchema = new mongoose.Schema({
     title: {
         type: String,
@@ -12,11 +13,15 @@ const noteSchema = new mongoose.Schema({
         type: [String],
         default: []
     },
+    location: {
+        latitude: { type: Number, default: null },
+        longitude: { type: Number, default: null },
+        label: { type: String, default: '' }
+    },
     createdAt: {
         type: Date,
         default: Date.now
     },
-
     userId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',

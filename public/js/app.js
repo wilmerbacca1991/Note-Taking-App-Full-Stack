@@ -5,17 +5,80 @@ let editingNoteId = null;
 let selectedTags = [];
 let selectedTagColors = {};
 let nextPinColorIndex = 0;
+let currentTheme = localStorage.getItem('theme') || 'light';
 
 const TAG_PIN_COLORS = ['#ef4444', '#f59e0b', '#10b981', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899', '#84cc16'];
 const TAG_PIN_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16 3a1 1 0 0 1 .707 1.707L15.414 6H18a1 1 0 0 1 .8 1.6L16 11v3a1 1 0 0 1-.293.707l-3 3a1 1 0 0 1-1.414 0L10 16.414l-4.293 4.293a1 1 0 1 1-1.414-1.414L8.586 15H6a1 1 0 0 1-.8-1.6L8 9V6a1 1 0 0 1 .293-.707l3-3A1 1 0 0 1 12.707 2L14 3.293l1.293-1.293A1 1 0 0 1 16 3Z"/></svg>';
 
 window.onload = () => {
+    applyTheme(currentTheme);
     if (token) {
         showNotesSection();
         renderCurrentUserInfo();
         getNotes();
     }
 };
+
+function applyTheme(theme) {
+    currentTheme = theme === 'dark' ? 'dark' : 'light';
+    document.body.setAttribute('data-theme', currentTheme);
+    localStorage.setItem('theme', currentTheme);
+    syncThemeButtons();
+}
+
+function syncThemeButtons() {
+    const label = currentTheme === 'dark' ? '☀️ Light' : '🌙 Dark';
+    const authToggle = document.getElementById('theme-toggle-auth');
+    const headerToggle = document.getElementById('theme-toggle-header');
+
+    if (authToggle) {
+        authToggle.textContent = label;
+    }
+
+    if (headerToggle) {
+        headerToggle.textContent = label;
+    }
+}
+
+function getCurrentUserAvatarLabel() {
+    if (!currentUser) {
+        return 'U';
+    }
+
+    const source = currentUser.username || currentUser.email || 'U';
+    return String(source).trim().charAt(0).toUpperCase() || 'U';
+}
+
+function renderCurrentUserAvatar() {
+    const avatarElement = document.getElementById('current-user-avatar');
+    if (!avatarElement) {
+        return;
+    }
+
+    if (!currentUser) {
+        avatarElement.textContent = 'U';
+        avatarElement.style.backgroundImage = 'none';
+        avatarElement.classList.remove('has-photo');
+        return;
+    }
+
+    const profilePicture = currentUser.profilePicture || '';
+    if (profilePicture) {
+        avatarElement.textContent = '';
+        avatarElement.style.backgroundImage = `url('${profilePicture}')`;
+        avatarElement.classList.add('has-photo');
+        return;
+    }
+
+    avatarElement.textContent = getCurrentUserAvatarLabel();
+    avatarElement.style.backgroundImage = 'none';
+    avatarElement.classList.remove('has-photo');
+}
+
+function toggleTheme() {
+    const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    applyTheme(nextTheme);
+}
 
 function showRegister() {
     document.getElementById('login-form').style.display = 'none';
@@ -68,16 +131,68 @@ async function login() {
         if (response.ok) {
             token = data.token;
             localStorage.setItem('token', token);
-            currentUser = data.user || { email };
+            currentUser = data.user || { email, profilePicture: '' };
             localStorage.setItem('currentUser', JSON.stringify(currentUser));
             showNotesSection();
             renderCurrentUserInfo();
-            getNotes();
+            renderCurrentUserAvatar();
+
+            const notesPromise = getNotes();
+            await showWelcomeBackCard(currentUser.username || 'there');
+            await notesPromise;
         } else {
             alert(data.message);
         }
     } catch (error) {
         alert('Error: ' + error.message);
+    }
+}
+
+function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Could not read the selected file.'));
+        reader.readAsDataURL(file);
+    });
+}
+
+async function updateProfilePicture(profilePicture) {
+    const response = await fetch(`${API_URL}/auth/profile-picture`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': token
+        },
+        body: JSON.stringify({ profilePicture })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message || 'Could not update profile picture.');
+    }
+
+    currentUser = data.user;
+    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+    renderCurrentUserInfo();
+    renderCurrentUserAvatar();
+}
+
+async function handleProfilePictureSelection(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) {
+        return;
+    }
+
+    try {
+        const dataUrl = await readFileAsDataUrl(file);
+        await updateProfilePicture(dataUrl);
+        alert('Profile picture updated successfully.');
+    } catch (error) {
+        alert('Error: ' + error.message);
+    } finally {
+        event.target.value = '';
     }
 }
 
@@ -87,6 +202,7 @@ function logout() {
     localStorage.removeItem('token');
     localStorage.removeItem('currentUser');
     renderCurrentUserInfo();
+    renderCurrentUserAvatar();
     document.getElementById('notes-section').style.display = 'none';
     document.getElementById('auth-section').style.display = 'block';
 }
@@ -94,6 +210,37 @@ function logout() {
 function showNotesSection() {
     document.getElementById('auth-section').style.display = 'none';
     document.getElementById('notes-section').style.display = 'block';
+}
+
+function delay(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function showWelcomeBackCard(username) {
+    const overlay = document.getElementById('welcome-overlay');
+    const nameElement = document.getElementById('welcome-username');
+
+    if (!overlay || !nameElement) {
+        return;
+    }
+
+    nameElement.textContent = username || 'there';
+    overlay.classList.remove('is-fading-out');
+    overlay.classList.add('is-visible');
+
+    requestAnimationFrame(() => {
+        overlay.classList.add('is-entering');
+    });
+
+    await delay(650);
+
+    overlay.classList.remove('is-entering');
+    overlay.classList.add('is-fading-out');
+
+    await delay(820);
+
+    overlay.classList.remove('is-fading-out', 'is-visible');
+    nameElement.textContent = '';
 }
 
 function renderCurrentUserInfo() {
@@ -110,6 +257,8 @@ function renderCurrentUserInfo() {
     const username = currentUser.username || 'User';
     const email = currentUser.email ? ` (${currentUser.email})` : '';
     userInfoElement.textContent = `Logged in as: ${username}${email}`;
+
+    renderCurrentUserAvatar();
 }
 
 async function parseApiError(response) {

@@ -14,8 +14,26 @@
 </head>
 
 <body>
+    <div id="welcome-overlay" class="welcome-overlay" aria-hidden="true">
+        <div class="welcome-card hf-welcome-card">
+            <div class="welcome-card-badge">
+                <span class="hf-emoji">&#129303;</span>
+                <span>Hugging Face AI</span>
+            </div>
+            <p class="welcome-card-label">Welcome Back</p>
+            <h2 id="welcome-username" class="welcome-card-name"></h2>
+        </div>
+    </div>
+
     <div id="auth-section">
+        <div class="auth-topbar">
+            <button id="theme-toggle-auth" class="theme-toggle-btn" type="button" onclick="toggleTheme()">🌙 Dark</button>
+        </div>
         <h1>Note Taking App</h1>
+        <div class="hf-watermark auth-branding">
+            <span class="hf-emoji" aria-hidden="true">&#129303;</span>
+            <span>Powered by Hugging Face AI</span>
+        </div>
         <div id="login-form">
             <h2>Login</h2>
             <input type="email" id="login-email" placeholder="Email">
@@ -31,24 +49,28 @@
             <button onclick="register()">Register</button>
             <p>Already have an account? <a href="#" onclick="showLogin()">Login</a></p>
         </div>
-        <div class="hf-watermark">
-            <img src="https://huggingface.co/front/assets/huggingface_logo-noborder.svg" alt="Hugging Face Logo" class="hf-logo">
-            <span>Powered by Hugging Face AI</span>
-        </div>
     </div>
     <div id="notes-section" style="display: none;">
         <div id="header">
             <div class="header-left">
                 <h1>My Notes</h1>
-                <p id="current-user-info" class="current-user-info"></p>
+                <div class="current-user-summary">
+                    <div id="current-user-avatar" class="current-user-avatar" aria-hidden="true">U</div>
+                    <div class="current-user-meta">
+                        <p id="current-user-info" class="current-user-info"></p>
+                        <button id="upload-profile-picture-btn" type="button" onclick="document.getElementById('profile-picture-input').click()">Upload Photo</button>
+                        <input id="profile-picture-input" type="file" accept="image/*" hidden onchange="handleProfilePictureSelection(event)">
+                    </div>
+                </div>
             </div>
             <div class="header-right">
                 <a class="hf-header-link" href="https://huggingface.co" target="_blank" rel="noopener noreferrer" aria-label="Visit Hugging Face website">
                     <div class="hf-header-badge">
-                        <img src="https://huggingface.co/front/assets/huggingface_logo-noborder.svg" alt="Hugging Face Logo" class="hf-logo">
+                        <span class="hf-emoji">&#129303;</span>
                         <span>Powered by Hugging Face AI</span>
                     </div>
                 </a>
+                <button id="theme-toggle-header" class="theme-toggle-btn" type="button" onclick="toggleTheme()">🌙 Dark</button>
                 <button onclick="logout()">Logout</button>
             </div>
         </div>
